@@ -1,0 +1,30 @@
+
+# create this image from base first !!!!
+FROM spark-base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    JUPYTER_USR_PATH=/home/jupyter
+
+# RUN adduser jupyter
+RUN adduser --disabled-password --gecos "" jupyter
+USER jupyter
+WORKDIR ${JUPYTER_USR_PATH}/workdir
+
+# Install JupyterLab & PySpark
+RUN --mount=type=bind,source=./src,target=/mnt/python \
+    python3 -m venv ${JUPYTER_USR_PATH}/venv \
+    && . ${JUPYTER_USR_PATH}/venv/bin/activate \
+    && python3 -m pip install -U --no-cache-dir pip wheel setuptools \
+    # && python3 -m pip install --no-cache-dir /mnt/python/pyspark-4.1.1.tar.gz \
+    && python3 -m pip install --no-cache-dir -r /mnt/python/requirements.txt
+
+# for input spark into calculations
+ENV PYTHONPATH=$SPARK_HOME/python:$SPARK_HOME/python/lib/py4j-0.10.9.9-src.zip:$PYTHONPATH
+
+RUN ln -s /data ${JUPYTER_USR_PATH}/workdir/data
+
+EXPOSE 8888
+
+CMD . ${JUPYTER_USR_PATH}/venv/bin/activate \
+    && jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --notebook-dir=${JUPYTER_USR_PATH}/workdir --ServerApp.allow_origin='*'

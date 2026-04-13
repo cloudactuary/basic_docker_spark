@@ -1,0 +1,6 @@
+jupyterlab
+findspark
+numpy
+pandas
+polars
+pyarrow

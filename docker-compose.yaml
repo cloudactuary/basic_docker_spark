@@ -1,0 +1,59 @@
+services:
+  spark-master:
+    container_name: spark-master
+    build:
+      context: ./spark
+      dockerfile: Dockerfile.spark
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+      - "4040:4040"
+    environment:
+      - SPARK_MODE=master
+      # - SPARK_PUBLIC_DNS=localhost
+    volumes:
+      - ./spark/shared_data:/data
+    networks:
+      - spark-net
+
+  spark-worker:
+    build: 
+      context: ./spark
+      dockerfile: Dockerfile.spark
+    depends_on:
+      - spark-master
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_CORES=2
+      - SPARK_WORKER_MEMORY=2G
+      # - SPARK_PUBLIC_DNS=localhost
+    deploy:
+      replicas: 3
+    volumes:
+      - ./spark/shared_data:/data
+    # ports:
+    #   - "8081-8084:8081"
+    networks:
+      - spark-net
+
+  jupyter-notebook:
+    build:
+      # container_name: jupyter-notebook
+      context: ./notebook
+      dockerfile: Dockerfile.notebook
+    container_name: jupyter-notebook
+    depends_on:
+      - spark-master
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./notebook/code:/home/jupyter/workdir
+      # need to share data between spark and jupyter
+      - ./spark/shared_data:/data
+    networks:
+      - spark-net
+
+networks:
+  spark-net:
+    driver: bridge

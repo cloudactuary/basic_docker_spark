@@ -1,0 +1,22 @@
+
+
+# create this image from base first !!!!
+FROM spark-base
+
+ENV PYTHONPATH=$SPARK_HOME/python:$SPARK_HOME/python/lib/py4j-0.10.9.9-src.zip:$PYTHONPATH
+
+RUN --mount=type=bind,source=./src,target=/mnt/spark_files \
+    cp /mnt/spark_files/entrypoint.sh ${SPARK_HOME} \
+    && chmod +x ${SPARK_HOME}/entrypoint.sh
+
+RUN adduser --disabled-password --gecos "" sparkuser \
+# RUN useradd -m -s /bin/bash sparkuser \
+    && chown -R sparkuser:sparkuser ${SPARK_HOME}
+
+USER sparkuser
+
+# RUN --mount=type=bind,source=./src,target=/mnt/spark_files \
+#     python3 -m pip install -U --no-cache-dir pip wheel setuptools \
+#     && python3 -m pip install --no-cache-dir -r /mnt/spark_files/requirements.txt
+
+ENTRYPOINT ["/bin/bash", "/opt/spark/entrypoint.sh"]

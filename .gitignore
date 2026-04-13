@@ -1,0 +1,7 @@
+
+
+*.tgz
+
+*secret*
+
+**/shared_data/**
